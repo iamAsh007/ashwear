@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AshWear - Premium Athletic Wear</title>
+    <!-- Three.js Library & Loaders -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js"></script>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- Reset, Base & Scrollbars --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Roboto', sans-serif; background: #050505; color: #fff; overflow-x: hidden; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+        .container { max-width: 1440px; margin: 0 auto; padding: 0 20px; }
+        a { text-decoration: none; color: inherit; transition: color 0.3s; }
+        
+        /* Custom Premium Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Focus States for Accessibility */
+        input:focus, button:focus, textarea:focus { outline: 2px solid #fff; outline-offset: 2px; }
+        input[type="color"]:focus { outline: none; box-shadow: 0 0 0 2px #fff; }
+
+        /* --- Header --- */
+        .header { position: sticky; top: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 1000; border-bottom: 1px solid #222; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; height: 70px; position: relative; }
+        
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -1px; background: linear-gradient(90deg, #ffffff, #888888); -webkit-background-clip: text; -webkit-text-fill-color: transparent; z-index: 2; }
+        
+        .nav { display: flex; gap: 40px; }
+        .nav-item { cursor: pointer; font-weight: 500; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; color: #aaa; position: relative; padding: 5px 0; transition: color 0.3s; }
+        .nav-item:hover, .nav-item.active { color: #fff; }
+        .nav-item::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: #fff; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .nav-item:hover::after, .nav-item.active::after { width: 100%; }
+
+        .header-actions { display: flex; align-items: center; gap: 20px; z-index: 3; }
+        .cart-btn { background: #fff; color: #000; padding: 8px 20px; border-radius: 30px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: uppercase; transition: transform 0.2s, background 0.2s; }
+        .cart-btn:hover { transform: scale(1.05); background: #eee; }
+        .cart-btn:active { transform: scale(0.95); }
+        .cart-count { background: #ff3b30; color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+        .hamburger-menu { display: none; font-size: 1.5rem; background: none; border: none; color: #fff; cursor: pointer; z-index: 3; }
+
+        /* --- Mobile Nav Overlay --- */
+        .mobile-nav-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+        .mobile-nav-overlay.active { opacity: 1; pointer-events: all; }
+        .mobile-nav-list { display: flex; flex-direction: column; gap: 30px; text-align: center; }
+        .mobile-nav-list .nav-item { font-size: 1.8rem; transform: translateY(20px); opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .mobile-nav-overlay.active .nav-item { transform: translateY(0); opacity: 1; transition-delay: 0.1s; }
+        .mobile-nav-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: #fff; font-size: 2.5rem; cursor: pointer; transition: transform 0.3s; }
+        .mobile-nav-close:hover { transform: rotate(90deg); }
+
+        /* --- Hero Section --- */
+        .home-section { flex: 1; animation: fadeIn 0.5s ease; }
+        .hero { 
+            height: 85vh; 
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.4)), url('https://placehold.co/1920x1080/111/444?text= ') center/cover; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: 'ASHWEAR'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 15vw; font-weight: 900; color: rgba(255,255,255,0.02); white-space: nowrap; pointer-events: none; z-index: 0;
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; padding: 0 20px; }
+        .hero-title { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; text-transform: uppercase; line-height: 1.1; margin-bottom: 10px; letter-spacing: -1px; animation: fadeInDown 1s ease-out; }
+        
+        .hero-subtitle-wrapper { height: 40px; margin-bottom: 40px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .hero-subtitle { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 300; color: #ddd; opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .hero-subtitle.active { opacity: 1; transform: translateY(0); }
+
+        .hero-btn { background: #fff; color: #000; padding: 18px 50px; border-radius: 50px; border: none; font-weight: 800; font-size: 1.1rem; cursor: pointer; letter-spacing: 1px; transition: all 0.3s ease; text-transform: uppercase; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: fadeInUp 1.2s ease-out; }
+        .hero-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255,255,255,0.3); }
+
+        /* --- Featured Cards --- */
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 60px; }
+        .card { background: #111; border-radius: 16px; overflow: hidden; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease; cursor: pointer; border: 1px solid #222; }
+        .card:hover { transform: translateY(-12px); box-shadow: 0 20px 40px rgba(0,0,0,0.6); border-color: #444; }
+        .card img { width: 100%; height: 350px; object-fit: cover; transition: transform 0.6s ease; }
+        .card:hover img { transform: scale(1.08); }
+        .card-info { padding: 30px; }
+        .card h3 { font-size: 1.5rem; margin-bottom: 8px; font-weight: 800; }
+        .card p { color: #888; font-size: 0.95rem; }
+
+        /* --- Gallery Section (Desktop Grid / Mobile Slider) --- */
+        .section-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 900; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; color: #fff; text-align: center; border: none; }
+        .gallery-wrapper { position: relative; padding: 20px 0; }
+        .gallery-scroll { display: flex; overflow-x: auto; gap: 20px; padding: 20px 5px; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+        
+        .gallery-card-item { flex: 0 0 300px; background: #0a0a0a; border: 1px solid #222; border-radius: 16px; overflow: hidden; position: relative; transition: all 0.4s ease; display: flex; flex-direction: column; scroll-snap-align: start; }
+        .gallery-card-item:hover { transform: translateY(-8px); border-color: #555; box-shadow: 0 15px 35px rgba(0,0,0,0.7); }
+        
+        .gallery-design-box { height: 320px; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; text-transform: uppercase; text-align: center; transition: transform 0.5s; padding: 20px; line-height: 1; position: relative; overflow: hidden; }
+        .gallery-design-box::before { content: '\f553'; font-family: 'Font Awesome 5 Free'; font-weight: 900; position: absolute; font-size: 180px; color: rgba(255,255,255,0.07); z-index: 0; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .gallery-card-item:hover .gallery-design-box::before { transform: scale(1.15) rotate(-8deg); color: rgba(255,255,255,0.12); }
+        .gallery-design-box span { position: relative; z-index: 1; text-shadow: 0 4px 15px rgba(0,0,0,0.6); }
+
+        .gallery-details { padding: 25px; display: flex; flex-direction: column; gap: 12px; flex: 1; background: #111; border-top: 1px solid #222; }
+        .gallery-title { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 2px; }
+        .gallery-price { font-size: 1.2rem; font-weight: 700; color: #aaa; }
+        
+        .gallery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .g-btn { border: none; padding: 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: 0.5px; }
+        .g-btn-3d { background: #222; color: #fff; border: 1px solid #333; }
+        .g-btn-3d:hover { background: #444; border-color: #555; }
+        .g-btn-cart { background: #fff; color: #000; }
+        .g-btn-cart:hover { background: #ddd; transform: scale(1.02); }
+
+        /* --- 3D Customizer Layout --- */
+        .main-content { display: grid; grid-template-columns: 1fr 420px; min-height: calc(100vh - 70px); background: #050505; }
+        .viewer-section { background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); position: relative; overflow: hidden; }
+        #canvas-container { width: 100%; height: 100%; min-height: 600px; cursor: grab; }
+        #canvas-container:active { cursor: grabbing; }
+        
+        .controls-section { background: #111; color: #fff; padding: 35px; height: calc(100vh - 70px); overflow-y: auto; position: sticky; top: 70px; border-left: 1px solid #222; }
+        .controls-section::-webkit-scrollbar-track { background: #111; }
+        
+        .interaction-hint { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 500; pointer-events: none; color: #fff; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1); }
+        
+        /* Loader Overlay */
+        .loading-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter: blur(8px); color:white; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:10; pointer-events:none; opacity:0; transition:opacity 0.4s ease; text-align: center; }
+        .loading-overlay.active { opacity:1; pointer-events: auto; }
+        .error-box { border: 1px solid rgba(255,255,255,0.2); background: #1a1a1a; padding: 40px; border-radius: 16px; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .error-box i { color: #888; margin-bottom: 20px; font-size: 3rem; }
+
+        /* Customizer Controls Styling */
+        .control-group { margin-bottom: 35px; }
+        .control-title { font-size: 0.85rem; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; color: #888; display: flex; justify-content: space-between; align-items: center; letter-spacing: 1px; }
+        
+        .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 12px; }
+        .color-option { aspect-ratio: 1; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .color-option.selected { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 2px #111, 0 0 0 4px #fff; }
+
+        /* Custom Color Picker */
+        .color-input-wrapper { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 2px solid transparent; }
+        .color-input-wrapper:hover { transform: scale(1.05); }
+        .color-input-wrapper.selected { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 2px #111, 0 0 0 4px #fff; }
+        .custom-color-btn { width: 100%; height: 100%; background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .custom-color-btn::after { content: '+'; color: #fff; font-weight: 900; text-shadow: 0 1px 4px rgba(0,0,0,0.9); font-size: 1.2rem; }
+        .color-input-hidden { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+
+        .size-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .size-option { padding: 12px; background: #222; color: #fff; text-align: center; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.2s; border: 1px solid #333; }
+        .size-option:hover { background: #333; border-color: #444; }
+        .size-option.selected { background: #fff; color: #000; border-color: #fff; }
+
+        .text-input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+        .text-input { flex: 1; padding: 14px; background: #222; color: #fff; border: 1px solid #333; border-radius: 8px; font-family: inherit; font-size: 0.95rem; transition: border-color 0.2s; }
+        .text-input:focus { border-color: #555; }
+        .text-input::placeholder { color: #666; }
+        .icon-btn { width: 48px; background: #222; color: #fff; border: 1px solid #333; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; }
+        .icon-btn:hover { background: #333; border-color: #444; }
+        
+        .design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 12px; }
+        .design-item { background: #222; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; border-radius: 10px; cursor: pointer; border: 1px solid #333; transition: all 0.2s; color: #aaa; }
+        .design-item:hover { background: #333; color: #fff; border-color: #444; }
+        
+        .btn-block { width: 100%; padding: 16px; background: #fff; color: #000; border: none; border-radius: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; margin-top: 10px; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-block:hover { background: #ddd; transform: translateY(-2px); }
+        .btn-block:active { transform: translateY(0); }
+        .btn-outline { background: transparent; border: 1px solid #444; color: #fff; }
+        .btn-outline:hover { background: #222; border-color: #666; color: #fff; }
+        .btn-danger { background: rgba(220, 53, 69, 0.1); color: #ff4d4d; border: 1px solid rgba(220, 53, 69, 0.3); }
+        .btn-danger:hover { background: rgba(220, 53, 69, 0.2); color: #ff4d4d; border-color: rgba(220, 53, 69, 0.5); }
+        
+        .custom-range { width: 100%; height: 6px; background: #333; -webkit-appearance: none; border-radius: 3px; outline: none; }
+        .custom-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #fff; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.5); transition: transform 0.1s; }
+        .custom-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        /* Model Adjustment Controls */
+        .adjustment-panel { background: #1a1a1a; border-radius: 12px; padding: 25px; margin-top: 15px; border: 1px solid #333; display: none; animation: slideDown 0.3s ease-out; }
+        .adjustment-panel.open { display: block; }
+        .adjustment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; max-width: 200px; margin-left: auto; margin-right: auto; }
+        .adjust-btn { aspect-ratio: 1; background: #222; border: 1px solid #444; border-radius: 8px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; transition: all 0.2s; }
+        .adjust-btn:hover { background: #444; border-color: #666; }
+        .adjust-btn:active { transform: scale(0.9); }
+        .adjust-btn.center { font-weight: 800; font-size: 0.75rem; letter-spacing: 0.5px; }
+        
+        .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; font-size: 0.95rem; font-weight: 500; color: #ccc; }
+        .toggle-switch { position: relative; width: 44px; height: 24px; background: #444; border-radius: 24px; cursor: pointer; transition: 0.3s; }
+        .toggle-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .toggle-switch.active { background: #34c759; }
+        .toggle-switch.active::after { left: 23px; }
+
+        /* --- Footer & Info Sections --- */
+        .info-card { background: #111; border-radius: 16px; padding: 60px 40px; text-align: center; border: 1px solid #222; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .contact-detail { display: flex; justify-content: center; align-items: center; gap: 15px; font-size: 1.1rem; margin: 20px 0; color: #aaa; }
+        .contact-detail i { color: #fff; font-size: 1.2rem; }
+
+        .footer { background: #050505; padding: 60px 0 40px; border-top: 1px solid #1a1a1a; margin-top: auto; text-align: center; }
+        .footer-copyright { color: #555; font-size: 0.9rem; margin-bottom: 20px; font-weight: 500; }
+        .footer-links { margin-bottom: 30px; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+        .footer-links a { color: #888; font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+        .footer-links a:hover { color: #fff; }
+        .social-icons { display: flex; justify-content: center; gap: 20px; }
+        .social-icons a { color: #fff; font-size: 1.2rem; width: 44px; height: 44px; border-radius: 50%; background: #1a1a1a; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #333; }
+        .social-icons a:hover { background: #fff; color: #000; transform: translateY(-5px); border-color: #fff; }
+
+        /* --- Modals & Toasts --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 3000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: #111; color: #fff; width: 90%; max-width: 450px; padding: 35px; border-radius: 16px; border: 1px solid #333; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        .cart-item { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #222; align-items: center; }
+        
+        .toast { position: fixed; bottom: 40px; left: 50%; transform: translate(-50%, 120px); background: #fff; color: #000; padding: 14px 28px; border-radius: 30px; z-index: 4000; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: 14px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 12px; }
+        .toast.show { transform: translate(-50%, 0); }
+
+        .hidden { display: none !important; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Responsive Layout --- */
+        @media (max-width: 1024px) {
+            .nav { display: none; }
+            .hamburger-menu { display: block; }
+            .main-content { grid-template-columns: 1fr; display: flex; flex-direction: column; }
+            .viewer-section { height: 55vh; }
+            .controls-section { height: auto; border-radius: 24px 24px 0 0; margin-top: -24px; z-index: 10; padding: 25px; border-left: none; border-top: 1px solid #333; box-shadow: 0 -10px 30px rgba(0,0,0,0.5); }
+            #canvas-container { min-height: auto; }
+            .footer { padding: 40px 20px; }
+            .footer-links { flex-direction: column; gap: 15px; }
+        }
+
+        @media (min-width: 1025px) {
+            .mobile-nav-overlay { display: none; }
+            .logo { position: static; transform: none; margin-right: auto; }
+            .nav { position: absolute; left: 50%; transform: translateX(-50%); }
+
+            /* Desktop Grid Setup */
+            .gallery-wrapper { overflow: visible; }
+            .gallery-scroll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; overflow-x: visible; padding: 40px 0; width: 100%; scroll-snap-type: none; }
+            .gallery-card-item { flex: unset; width: 100%; margin-bottom: 0; }
+            .gallery-design-box { height: 380px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <button class="hamburger-menu" id="hamburgerBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+                <div class="logo">ASHWEAR</div>
+                
+                <nav class="nav">
+                    <div class="nav-item active" data-target="home">Home</div>
+                    <div class="nav-item" data-target="customizer">3D Customizer</div>
+                    <div class="nav-item" data-target="gallery">Gallery</div>
+                    <div class="nav-item" data-target="about">About Us</div>
+                    <div class="nav-item" data-target="contact">Contact Us</div>
+                </nav>
+
+                <div class="header-actions">
+                    <button class="cart-btn" id="cartBtn" aria-label="Open Cart">
+                        <i class="fas fa-shopping-bag"></i> <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav-overlay" id="mobileNav">
+        <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close Menu">&times;</button>
+        <div class="mobile-nav-list">
+            <div class="nav-item" data-target="home">Home</div>
+            <div class="nav-item" data-target="customizer">Start Designing</div>
+            <div class="nav-item" data-target="gallery">Featured Gallery</div>
+            <div class="nav-item" data-target="about">About Us</div>
+            <div class="nav-item" data-target="contact">Contact Us</div>
+        </div>
+    </div>
+
+    <!-- Home Section -->
+    <div id="home-section" class="home-section">
+        <div class="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">UNLEASH YOUR STYLE</h1>
+                <div class="hero-subtitle-wrapper">
+                    <div class="hero-subtitle active" id="dynamicSubtitle">Design Your Legacy</div>
+                </div>
+                <button class="hero-btn" onclick="navigateTo('customizer')">Start Designing</button>
+            </div>
+        </div>
+        
+        <div class="container" style="padding: 100px 20px;">
+            <h2 class="section-title">Featured Collections</h2>
+            <div class="grid-cards">
+                <div class="card" onclick="navigateTo('customizer')">
+                    <img src="https://placehold.co/400x500/111/fff?text=STREET+MODE" alt="Street Mode Collection">
+                    <div class="card-info">
+                        <h3>Urban Runner</h3>
+                        <p>Performance meets street style. From $49.99</p>
+                    </div>
+                </div>
+                <div class="card" onclick="navigateTo('customizer')">
+                    <img src="https://placehold.co/400x500/000/ffd700?text=PRO+SERIES" alt="Pro Series Collection">
+                    <div class="card-info">
+                        <h3>Pro Series</h3>
+                        <p>Elite gear for elite athletes. From $59.99</p>
+                    </div>
+                </div>
+                <div class="card" onclick="navigateTo('customizer')">
+                    <img src="https://placehold.co/400x500/0033cc/fff?text=TEAM+KITS" alt="Team Kits Collection">
+                    <div class="card-info">
+                        <h3>Team Kits</h3>
+                        <p>Customizable uniforms for your squad. From $45.99</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customizer Section -->
+    <div id="customizer-section" class="main-content hidden">
+        <div class="viewer-section" id="dropArea">
+            <div id="canvas-container"></div>
+            
+            <!-- Robust Loader / Fallback Overlay -->
+            <div class="loading-overlay active" id="loaderOverlay">
+                <div id="loaderContent">
+                    <i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom:20px; color: #fff;"></i><br>
+                    <strong style="font-size:1.2rem; letter-spacing:1px">Loading Gear...</strong>
+                </div>
+            </div>
+
+            <div class="interaction-hint"><i class="fas fa-hand-pointer"></i> &nbsp;Drag to Rotate</div>
+        </div>
+        
+        <div class="controls-section">
+            <div class="section-title" style="text-align:left; font-size:1.8rem; margin-bottom:30px">Customize Gear</div>
+            
+            <input type="file" id="modelUploadInput" accept=".glb,.gltf" style="display:none">
+            
+            <!-- Model Settings Dropdown -->
+            <div class="control-group">
+                <button class="btn-block btn-outline" id="modelSettingsToggle" style="justify-content:space-between; padding: 14px 20px;">
+                    <span><i class="fas fa-sliders-h"></i> &nbsp; Model Settings</span>
+                    <i class="fas fa-chevron-down" id="settingsArrow"></i>
+                </button>
+                
+                <div class="adjustment-panel" id="modelSettingsPanel">
+                    <div class="setting-row">
+                        <span>Auto-Rotate</span>
+                        <div class="toggle-switch" id="autoRotateToggle" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                    
+                    <div style="text-align:center; margin: 20px 0 10px; font-size: 0.8rem; color: #888; text-transform:uppercase; font-weight:700">Position Adjust</div>
+                    <div class="adjustment-grid">
+                         <div></div><button class="adjust-btn" onclick="moveModel('up')" aria-label="Move Up"><i class="fas fa-arrow-up"></i></button><div></div>
+                         <button class="adjust-btn" onclick="moveModel('left')" aria-label="Move Left"><i class="fas fa-arrow-left"></i></button>
+                         <button class="adjust-btn center" onclick="moveModel('center')" aria-label="Reset Position">CTR</button>
+                         <button class="adjust-btn" onclick="moveModel('right')" aria-label="Move Right"><i class="fas fa-arrow-right"></i></button>
+                         <div></div><button class="adjust-btn" onclick="moveModel('down')" aria-label="Move Down"><i class="fas fa-arrow-down"></i></button><div></div>
+                    </div>
+                    
+                    <div class="setting-row" style="margin-top:25px">
+                        <span>Model Scale</span>
+                        <span id="scaleValue" style="font-size:0.85rem; background:#333; padding:4px 8px; border-radius:6px; color:#fff">1.0x</span>
+                    </div>
+                    <input type="range" class="custom-range" id="modelScaleSlider" min="0.5" max="1.5" step="0.05" value="1" aria-label="Model Scale">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-title">Base Color</div>
+                <div class="color-grid">
+                    <div class="color-option selected" style="background:#ffffff" data-color="#ffffff" role="button" aria-label="White"></div>
+                    <div class="color-option" style="background:#111111" data-color="#111111" role="button" aria-label="Black"></div>
+                    <div class="color-option" style="background:#ff3b30" data-color="#ff3b30" role="button" aria-label="Red"></div>
+                    <div class="color-option" style="background:#007aff" data-color="#007aff" role="button" aria-label="Blue"></div>
+                    <div class="color-option" style="background:#34c759" data-color="#34c759" role="button" aria-label="Green"></div>
+                    <div class="color-option" style="background:#5856d6" data-color="#5856d6" role="button" aria-label="Purple"></div>
+                    
+                    <div class="color-input-wrapper" id="customColorWrapper" title="Custom Color">
+                        <div class="custom-color-btn"></div>
+                        <input type="color" id="customColorPicker" class="color-input-hidden" value="#ffffff" aria-label="Custom Color Picker">
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-title">Select Size</div>
+                <div class="size-grid">
+                    <div class="size-option" data-size="S" role="button">S</div>
+                    <div class="size-option selected" data-size="M" role="button">M</div>
+                    <div class="size-option" data-size="L" role="button">L</div>
+                    <div class="size-option" data-size="XL" role="button">XL</div>
+                    <div class="size-option" data-size="XXL" role="button">XXL</div>
+                    <div class="size-option" data-size="3XL" role="button">3XL</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-title">Custom Text 
+                    <div style="display:flex; align-items:center; gap:8px">
+                        <span style="font-size:0.75rem; text-transform:none">Color:</span>
+                        <input type="color" id="textColorPicker" value="#ffffff" style="border:none; width:24px; height:24px; cursor:pointer; border-radius:4px; padding:0" aria-label="Text Color">
+                    </div>
+                </div>
+                <div class="text-input-group">
+                    <input type="text" class="text-input" id="frontTextInput" placeholder="Front Text (e.g. TEAM NAME)" aria-label="Front Text">
+                </div>
+                <div class="text-input-group">
+                    <input type="text" class="text-input" id="backTextInput" placeholder="Back Text (e.g. PLAYER 10)" aria-label="Back Text">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-title">Quick Decals</div>
+                <div class="design-grid" id="iconGrid">
+                    <!-- Populated by JS -->
+                </div>
+                <button class="btn-block btn-danger hidden" id="removeDesignBtn" style="margin-top:15px"><i class="fas fa-trash"></i> Remove Decal</button>
+            </div>
+
+            <div class="control-group">
+                <div class="control-title">Upload Logo / Image</div>
+                <input type="file" id="imageUpload" accept="image/*" style="display:none">
+                <button class="btn-block btn-outline" onclick="document.getElementById('imageUpload').click()"><i class="fas fa-upload"></i> Browse Files</button>
+                
+                <div id="imageControls" class="hidden" style="margin-top:20px; background:#1a1a1a; padding:20px; border-radius:12px; border:1px solid #333">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:10px; color:#aaa; font-weight:700; text-transform:uppercase">
+                        <span>Scale Image</span>
+                    </div>
+                    <input type="range" class="custom-range" id="imgScale" min="0.5" max="2" step="0.1" value="1">
+                    <button class="btn-block btn-danger" id="removeImageBtn" style="margin-top:20px"><i class="fas fa-trash"></i> Remove Image</button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid #333; margin:40px 0 20px;"></div>
+            <div style="font-size:2.2rem; font-weight:900; text-align:center; margin-bottom:20px; letter-spacing:-1px" id="totalPrice">$49.99</div>
+            <button class="btn-block" id="addToCartBtn" style="padding:18px; font-size:1.1rem"><i class="fas fa-shopping-cart"></i> Add To Cart</button>
+        </div>
+    </div>
+
+    <!-- Gallery Section -->
+    <div id="gallery-section" class="container hidden" style="padding: 100px 20px;">
+        <h2 class="section-title">Community Gallery</h2>
+        <p style="text-align:center; color:#888; margin-bottom:40px; max-width:600px; margin-left:auto; margin-right:auto;">Explore designs created by athletes worldwide. Load any design directly into the 3D customizer to make it your own.</p>
+        
+        <div class="gallery-wrapper">
+            <div class="gallery-scroll" id="galleryContainer">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <div id="about-section" class="container hidden" style="padding: 100px 20px;">
+        <div style="max-width:800px; margin:0 auto">
+            <div class="info-card">
+                <h3 style="font-size:2rem; margin-bottom:20px; font-weight:900; text-transform:uppercase">Our Story</h3>
+                <p style="color:#aaa; font-size:1.1rem">At AshWear, we believe that your gear should be as unique as your game. Founded with a passion for performance and self-expression, we bridge the gap between high-quality athletic wear and personal creativity.</p>
+                
+                <div style="display:flex; justify-content:center; gap:40px; margin-top:40px; flex-wrap:wrap">
+                    <div class="contact-detail"><i class="fas fa-gem"></i> Premium Materials</div>
+                    <div class="contact-detail"><i class="fas fa-bolt"></i> Performance Driven</div>
+                    <div class="contact-detail"><i class="fas fa-globe"></i> Global Shipping</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact-section" class="container hidden" style="padding: 100px 20px;">
+        <div style="max-width:600px; margin:0 auto">
+            <div class="info-card" style="padding:40px">
+                <h3 style="font-size:2rem; margin-bottom:10px; font-weight:900; text-transform:uppercase">Get In Touch</h3>
+                <p style="color:#888; margin-bottom:30px">Questions about sizing, custom orders, or just want to say hi? We're here for you.</p>
+                
+                <div style="background:#1a1a1a; padding:20px; border-radius:12px; margin-bottom:30px; border:1px solid #333">
+                    <div class="contact-detail" style="margin:10px 0"><i class="fas fa-phone-alt"></i> <span>+91 7397889814</span></div>
+                    <div class="contact-detail" style="margin:10px 0"><i class="fas fa-envelope"></i> <span>ashwinkomalwar@gmail.com</span></div>
+                </div>
+                
+                <div style="text-align:left;">
+                    <input type="text" class="text-input" placeholder="Your Name" style="width:100%; margin-bottom:15px">
+                    <input type="email" class="text-input" placeholder="Email Address" style="width:100%; margin-bottom:15px">
+                    <textarea class="text-input" style="width:100%; height:120px; margin-bottom:15px; resize:vertical" placeholder="How can we help?"></textarea>
+                    <button class="btn-block" style="padding:15px"><i class="fas fa-paper-plane"></i> Send Message</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="logo" style="margin-bottom:20px; font-size:1.5rem">ASHWEAR</div>
+            <p class="footer-copyright">&copy; 2024 AshWear. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Shipping & Returns</a>
+                <a href="#">FAQ</a>
+            </div>
+            <div class="social-icons">
+                <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #333">
+                <h2 style="font-weight:900; text-transform:uppercase; margin:0">Your Cart</h2>
+                <button id="closeCartBtn" style="background:none; border:none; font-size:2rem; cursor:pointer; color:#888; line-height:1">&times;</button>
+            </div>
+            <div id="cartItemsList" style="min-height:100px">
+                <p style="text-align:center; color:#666; padding:40px 20px">Your cart is empty.</p>
+            </div>
+            <div style="border-top:1px solid #333; margin-top:20px; padding-top:20px">
+                <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.3rem; margin-bottom:20px">
+                    <span>Total</span><span id="cartTotalDisplay">$0.00</span>
+                </div>
+                <button class="btn-block" style="padding:16px"><i class="fas fa-lock"></i> Secure Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" style="color:#34c759; font-size:1.2rem"></i>
+        <span id="toastMsg">Success</span>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = { color: '#ffffff', size: 'M', frontText:'', backText:'', price: 49.99, textColor: '#ffffff' };
+        const cart = [];
+        let currentSectionId = 'home';
+        
+        // Three.js App State
+        const threeState = { 
+            initialized: false, 
+            scene:null, camera:null, renderer:null, 
+            model:null, shirtMesh: null, 
+            frontTextPlane:null, backTextPlane:null, designPlane:null, frontImagePlane:null, 
+            baseScale: 1, 
+            animationId: null
+        };
+        let controls;
+
+        // --- Navigation Logic ---
+        function navigateTo(sectionId) {
+            currentSectionId = sectionId;
+            
+            // Hide all sections
+            const sections = ['home', 'customizer', 'gallery', 'about', 'contact'];
+            sections.forEach(id => {
+                const el = document.getElementById(id + '-section');
+                if(el) {
+                    if(id === sectionId) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+
+            // Update Active Nav State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if (el.dataset.target === sectionId) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+            
+            // Close mobile menu
+            document.getElementById('mobileNav').classList.remove('active');
+            
+            // Handle 3D Context (Initialize or Resume rendering)
+            if(sectionId === 'customizer') {
+                if(!threeState.initialized) {
+                    initThreeJS();
+                } else {
+                    // Resume animation loop if it was paused
+                    if(!threeState.animationId) animate();
+                }
+            }
+            
+            window.scrollTo(0,0);
+        }
+
+        // Attach Nav Listeners
+        document.querySelectorAll('.nav-item').forEach(el => {
+            el.addEventListener('click', () => navigateTo(el.dataset.target));
+        });
+        document.getElementById('hamburgerBtn').onclick = () => document.getElementById('mobileNav').classList.add('active');
+        document.getElementById('mobileNavClose').onclick = () => document.getElementById('mobileNav').classList.remove('active');
+
+        // --- Hero Animation (Changing Quotes) ---
+        const quotes = ["Design Your Legacy", "Premium Athletic Wear", "Unleash Your Creativity", "Performance Meets Style"];
+        let quoteIndex = 0;
+        const quoteEl = document.getElementById('dynamicSubtitle');
+        setInterval(() => {
+            quoteEl.classList.remove('active');
+            setTimeout(() => {
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+                quoteEl.textContent = quotes[quoteIndex];
+                quoteEl.classList.add('active');
+            }, 500);
+        }, 3500);
+
+        // --- Three.js Initialization & Optimization ---
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            
+            threeState.scene = new THREE.Scene();
+            threeState.scene.background = new THREE.Color(0x050505); // Match CSS background
+            threeState.scene.fog = new THREE.Fog(0x050505, 5, 15);
+            
+            threeState.camera = new THREE.PerspectiveCamera(50, w/h, 0.1, 100); // Optimized far plane
+            threeState.camera.position.set(0, 0.5, 4.5);
+            
+            threeState.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+            threeState.renderer.setSize(w, h);
+            threeState.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Cap pixel ratio for performance
+            
+            // Shadows & Tone mapping
+            threeState.renderer.shadowMap.enabled = true;
+            threeState.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            threeState.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            threeState.renderer.toneMappingExposure = 1.0;
+            
+            container.appendChild(threeState.renderer.domElement);
+            
+            // Lighting Setup
+            const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+            threeState.scene.add(ambient);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            dirLight.position.set(3, 5, 4);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 15;
+            threeState.scene.add(dirLight);
+            
+            const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+            fillLight.position.set(-3, 1, -4);
+            threeState.scene.add(fillLight);
+            
+            // Shadow Catcher Ground
+            const groundMat = new THREE.ShadowMaterial({ opacity: 0.4 });
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -1.6; 
+            ground.receiveShadow = true;
+            threeState.scene.add(ground);
+            
+            // Controls
+            if(THREE.OrbitControls) {
+                controls = new THREE.OrbitControls(threeState.camera, threeState.renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.05;
+                controls.enablePan = false; // Disable pan to keep model centered
+                controls.minDistance = 2;
+                controls.maxDistance = 8;
+                controls.target.set(0, 0, 0); 
+            }
+
+            // Load Model & Setup Drop
+            loadModel("3d cloth model.glb");
+            setupDragAndDrop(container);
+            
+            threeState.initialized = true;
+            animate();
+        }
+
+        // Optimized Animation Loop
+        function animate() {
+            // Check if we should pause rendering to save battery/CPU
+            if (currentSectionId !== 'customizer') {
+                threeState.animationId = null; 
+                return; // Stop the loop
+            }
+            
+            threeState.animationId = requestAnimationFrame(animate);
+            
+            if(controls) {
+                controls.update();
+                const autoRotate = document.getElementById('autoRotateToggle').classList.contains('active');
+                if(autoRotate) { controls.autoRotate = true; controls.autoRotateSpeed = 2.0; } 
+                else { controls.autoRotate = false; }
+            }
+            
+            threeState.renderer.render(threeState.scene, threeState.camera);
+        }
+
+        // Debounced Resize Event
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if(!threeState.renderer) return;
+                const c = document.getElementById('canvas-container');
+                // Only resize if container actually has dimensions (is visible)
+                if(c.clientWidth > 0 && c.clientHeight > 0) {
+                    threeState.camera.aspect = c.clientWidth / c.clientHeight;
+                    threeState.camera.updateProjectionMatrix();
+                    threeState.renderer.setSize(c.clientWidth, c.clientHeight);
+                }
+            }, 100);
+        });
+
+        // --- Robust Model Loading ---
+        function loadModel(source) {
+            if (!source) return;
+            const loader = new THREE.GLTFLoader();
+            const overlay = document.getElementById('loaderOverlay');
+            const overlayContent = document.getElementById('loaderContent');
+            
+            let url = source;
+            let isFile = false;
+
+            if (source instanceof File) {
+                url = URL.createObjectURL(source);
+                isFile = true;
+                overlayContent.innerHTML = `<i class="fas fa-cog fa-spin fa-3x" style="margin-bottom:20px; color:#fff"></i><br><strong style="font-size:1.2rem">Processing File...</strong>`;
+            } else if (typeof source === 'string') {
+                url = encodeURI(source.trim());
+                overlayContent.innerHTML = `<i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom:20px; color:#fff"></i><br><strong style="font-size:1.2rem">Loading Gear...</strong>`;
+            }
+            
+            overlay.classList.add('active');
+
+            try {
+                loader.load(url, function(gltf) {
+                    // Memory Cleanup
+                    if(threeState.model) threeState.scene.remove(threeState.model);
+                    disposeObject(threeState.frontTextPlane);
+                    disposeObject(threeState.backTextPlane);
+                    disposeObject(threeState.designPlane);
+                    disposeObject(threeState.frontImagePlane);
+
+                    const wrapper = new THREE.Group();
+                    threeState.scene.add(wrapper);
+                    threeState.model = wrapper; 
+
+                    const modelScene = gltf.scene;
+                    threeState.shirtMesh = modelScene; 
+                    
+                    // Material Override for coloring and shadows
+                    modelScene.traverse((o) => {
+                        if (o.isMesh) {
+                            o.material = new THREE.MeshStandardMaterial({ 
+                                color: state.color, 
+                                roughness: 0.7, 
+                                metalness: 0.1,
+                                side: THREE.DoubleSide
+                            });
+                            o.castShadow = true;
+                            o.receiveShadow = true;
+                        }
+                    });
+
+                    // Center & Scale
+                    const box = new THREE.Box3().setFromObject(modelScene);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+                    modelScene.position.sub(center);
+                    wrapper.add(modelScene);
+
+                    const scaleFactor = 3 / Math.max(size.x, size.y, size.z);
+                    wrapper.scale.set(scaleFactor, scaleFactor, scaleFactor);
+                    threeState.baseScale = scaleFactor;
+
+                    // Raycasting for Decals
+                    const raycaster = new THREE.Raycaster();
+                    const chestY = size.y * 0.15; 
+                    raycaster.set(new THREE.Vector3(0, chestY, size.z + 5), new THREE.Vector3(0, 0, -1));
+                    const intersects = raycaster.intersectObject(modelScene, true);
+                    
+                    let dPos = new THREE.Vector3(0, chestY, (size.z/2) + 0.05);
+                    let dNorm = new THREE.Vector3(0, 0, 1);
+
+                    if (intersects.length > 0) {
+                        dPos = intersects[0].point;
+                        if (intersects[0].face) {
+                            dNorm = intersects[0].face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(intersects[0].object.matrixWorld)).normalize();
+                        }
+                        dPos.add(dNorm.multiplyScalar(0.03)); // Offset to prevent z-fighting
+                    }
+
+                    const dWidth = size.x * 0.35;
+                    const dHeight = dWidth * 0.6;
+
+                    // Create Decals
+                    function createOrientedPlane(w, h, pos, norm) {
+                        const p = createPlane(w, h);
+                        p.position.copy(pos);
+                        p.lookAt(new THREE.Vector3().copy(pos).add(norm));
+                        wrapper.add(p);
+                        return p;
+                    }
+
+                    threeState.frontTextPlane = createOrientedPlane(dWidth, dHeight, dPos, dNorm);
+                    threeState.backTextPlane = createOrientedPlane(dWidth, dHeight, new THREE.Vector3(0, dPos.y, -dPos.z), new THREE.Vector3(0,0,-1));
+                    
+                    const iconPos = dPos.clone().add(new THREE.Vector3(0, size.y * 0.1, 0));
+                    threeState.designPlane = createOrientedPlane(dWidth*0.6, dHeight*0.8, iconPos, dNorm);
+                    
+                    const imgPos = dPos.clone();
+                    threeState.frontImagePlane = createOrientedPlane(dWidth, dWidth, imgPos, dNorm);
+                    threeState.frontImagePlane.translateZ(0.01); // Pull out slightly
+
+                    // Reset UI State
+                    document.getElementById('modelScaleSlider').value = 1;
+                    document.getElementById('scaleValue').innerText = "1.0x";
+                    overlay.classList.remove('active');
+                    if (isFile) URL.revokeObjectURL(url);
+
+                }, undefined, function(error) {
+                    handleLoadError(error, isFile, overlayContent);
+                });
+            } catch (e) {
+                handleLoadError(e, isFile, overlayContent);
+            }
+        }
+
+        // Complete Memory Cleanup
+        function disposeObject(obj) {
+            if (!obj) return;
+            if (obj.parent) obj.parent.remove(obj);
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+                const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+                materials.forEach(m => {
+                    if(m.map) m.map.dispose();
+                    m.dispose();
+                });
+            }
+        }
+
+        function handleLoadError(error, isFile, content) {
+            console.warn('Model Load Fallback Triggered.');
+            if (!isFile) {
+                 content.innerHTML = `
+                 <div class="error-box">
+                    <i class="fas fa-file-upload"></i><br>
+                    <strong style="font-size:1.2rem; color:#fff">Preview Mode: Provide 3D File</strong><br><br>
+                    <p style="color:#aaa; font-size:0.9rem">Drag and drop a <b>.glb</b> or <b>.gltf</b> file here to start customizing.</p>
+                 </div>`;
+            } else {
+                 content.innerHTML = '<div style="color:#ff4444; font-weight:bold"><i class="fas fa-exclamation-triangle"></i> Error loading file. Invalid format.</div>';
+            }
+        }
+
+        // Drag & Drop
+        function setupDragAndDrop(container) {
+            const overlay = document.getElementById('loaderOverlay');
+            container.addEventListener('dragover', (e) => { e.preventDefault(); overlay.classList.add('active'); });
+            container.addEventListener('dragleave', () => { if(threeState.model) overlay.classList.remove('active'); });
+            container.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (e.dataTransfer.files[0]) loadModel(e.dataTransfer.files[0]);
+            });
+        }
+
+        function createPlane(width, height) {
+            const mat = new THREE.MeshBasicMaterial({ 
+                transparent: true, opacity: 0, 
+                depthTest: true, depthWrite: false, 
+                polygonOffset: true, polygonOffsetFactor: -1, 
+                side: THREE.DoubleSide
+            });
+            return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+        }
+
+        // --- Customizer UI Controls ---
+        
+        // Panels
+        document.getElementById('modelSettingsToggle').onclick = () => document.getElementById('modelSettingsPanel').classList.toggle('open');
+        document.getElementById('autoRotateToggle').onclick = function() {
+            const isActive = this.classList.toggle('active');
+            this.setAttribute('aria-checked', isActive);
+        };
+        
+        // Model Positioning
+        window.moveModel = function(dir) {
+            if(!threeState.model) return;
+            const step = 0.15;
+            switch(dir) {
+                case 'up': threeState.model.position.y += step; break;
+                case 'down': threeState.model.position.y -= step; break;
+                case 'left': threeState.model.position.x -= step; break;
+                case 'right': threeState.model.position.x += step; break;
+                case 'center': threeState.model.position.set(0,0,0); if(controls) controls.reset(); break;
+            }
+        };
+        
+        // Scale
+        document.getElementById('modelScaleSlider').addEventListener('input', (e) => {
+            if(!threeState.model) return;
+            const val = parseFloat(e.target.value);
+            document.getElementById('scaleValue').innerText = val.toFixed(2) + "x";
+            const s = threeState.baseScale * val;
+            threeState.model.scale.set(s, s, s);
+        });
+
+        // Colors
+        function updateModelColor(hex) {
+            if(!threeState.shirtMesh) return;
+            threeState.shirtMesh.traverse((child) => {
+                if (child.isMesh && child.material.type === 'MeshStandardMaterial') child.material.color.set(hex);
+            });
+        }
+
+        document.querySelectorAll('.color-option').forEach(opt => {
+            opt.onclick = () => {
+                document.querySelectorAll('.color-option, .color-input-wrapper').forEach(el => el.classList.remove('selected'));
+                opt.classList.add('selected');
+                state.color = opt.dataset.color;
+                updateModelColor(state.color);
+            }
+        });
+
+        const colorPicker = document.getElementById('customColorPicker');
+        colorPicker.addEventListener('input', (e) => {
+            document.querySelectorAll('.color-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('customColorWrapper').classList.add('selected');
+            state.color = e.target.value;
+            updateModelColor(state.color);
+        });
+
+        // Sizes
+        document.querySelectorAll('.size-option').forEach(opt => {
+            opt.onclick = () => {
+                document.querySelectorAll('.size-option').forEach(el => el.classList.remove('selected'));
+                opt.classList.add('selected');
+                state.size = opt.dataset.size;
+            };
+        });
+
+        // Text Generation
+        document.getElementById('textColorPicker').addEventListener('input', (e) => {
+            state.textColor = e.target.value;
+            updateText(document.getElementById('frontTextInput').value, threeState.frontTextPlane);
+            updateText(document.getElementById('backTextInput').value, threeState.backTextPlane);
+        });
+
+        document.getElementById('frontTextInput').oninput = (e) => updateText(e.target.value, threeState.frontTextPlane);
+        document.getElementById('backTextInput').oninput = (e) => updateText(e.target.value, threeState.backTextPlane);
+
+        function updateText(txt, plane) {
+            if(!plane) return; 
+            if(!txt) { 
+                plane.material.opacity = 0; 
+                if(plane.material.map) plane.material.map.dispose();
+                return; 
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 1024; 
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = state.textColor; 
+            ctx.font = '900 160px Roboto, sans-serif'; 
+            ctx.textAlign = 'center'; 
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = "rgba(0,0,0,0.4)";
+            ctx.shadowBlur = 15;
+            ctx.shadowOffsetY = 5;
+            ctx.fillText(txt.toUpperCase(), 512, 512);
+            
+            if(plane.material.map) plane.material.map.dispose(); // Free old texture
+            plane.material.map = new THREE.CanvasTexture(canvas);
+            plane.material.transparent = true;
+            plane.material.opacity = 1;
+            plane.material.needsUpdate = true;
+        }
+
+        // Icons
+        const iconGrid = document.getElementById('iconGrid');
+        ['bolt', 'fire', 'crown', 'skull', 'dragon', 'gem'].forEach(icon => {
+            const div = document.createElement('div');
+            div.className = 'design-item';
+            div.innerHTML = `<i class="fas fa-${icon}"></i>`;
+            div.onclick = () => {
+                 document.getElementById('removeDesignBtn').classList.remove('hidden');
+                 // Hacky way to render FA icon: use text update with a generic shape for now
+                 if(threeState.designPlane) updateText('★', threeState.designPlane); 
+            };
+            iconGrid.appendChild(div);
+        });
+        
+        document.getElementById('removeDesignBtn').onclick = () => { 
+            if(threeState.designPlane) {
+                threeState.designPlane.material.opacity = 0; 
+                if(threeState.designPlane.material.map) threeState.designPlane.material.map.dispose();
+            }
+            document.getElementById('removeDesignBtn').classList.add('hidden'); 
+        };
+        
+        // Image Upload
+        document.getElementById('imageUpload').addEventListener('change', function(e) {
+            if(e.target.files && e.target.files[0]) {
+                const url = URL.createObjectURL(e.target.files[0]);
+                updateTexture(url);
+            }
+        });
+        
+        function updateTexture(url) {
+            if(!threeState.frontImagePlane) return;
+            if(!url) {
+                threeState.frontImagePlane.material.opacity = 0;
+                if(threeState.frontImagePlane.material.map) threeState.frontImagePlane.material.map.dispose();
+                threeState.frontImagePlane.material.map = null;
+                document.getElementById('imageControls').classList.add('hidden');
+                return;
+            }
+            const loader = new THREE.TextureLoader();
+            loader.load(url, (texture) => {
+                texture.encoding = THREE.sRGBEncoding;
+                
+                if(threeState.frontImagePlane.material.map) threeState.frontImagePlane.material.map.dispose();
+                
+                threeState.frontImagePlane.material.map = texture;
+                threeState.frontImagePlane.material.transparent = true;
+                threeState.frontImagePlane.material.opacity = 1;
+                threeState.frontImagePlane.material.needsUpdate = true;
+                
+                // Aspect Ratio Fix
+                const imageAspect = texture.image.width / texture.image.height;
+                const targetWidth = threeState.frontImagePlane.geometry.parameters.width; 
+                const newHeight = targetWidth / imageAspect;
+                threeState.frontImagePlane.geometry.dispose();
+                threeState.frontImagePlane.geometry = new THREE.PlaneGeometry(targetWidth, newHeight);
+
+                document.getElementById('imageControls').classList.remove('hidden');
+                document.getElementById('removeImageBtn').classList.remove('hidden');
+            });
+        }
+        
+        document.getElementById('removeImageBtn').onclick = () => updateTexture(null);
+
+        // Image Scale Control
+        document.getElementById('imgScale').addEventListener('input', (e) => {
+            if(threeState.frontImagePlane) {
+                const s = parseFloat(e.target.value);
+                threeState.frontImagePlane.scale.set(s, s, 1);
+            }
+        });
+
+        // --- Cart & UI Utils ---
+        document.getElementById('addToCartBtn').onclick = () => {
+            cart.push({...state, id: Date.now()});
+            updateCart();
+            showToast('Added to Cart!');
+        };
+        
+        function updateCart() {
+            document.getElementById('cartCount').innerText = cart.length;
+            const list = document.getElementById('cartItemsList');
+            if(cart.length === 0) { 
+                list.innerHTML = '<p style="text-align:center; color:#666; padding:40px 20px">Your cart is empty.</p>'; 
+                document.getElementById('cartTotalDisplay').innerText = '$0.00';
+                return; 
+            }
+            
+            list.innerHTML = cart.map(i => `
+                <div class="cart-item">
+                    <div>
+                        <b style="font-size:1.1rem">Custom Pro Tee</b><br>
+                        <small style="color:#aaa; text-transform:uppercase">Size: ${i.size} | Color: <span style="display:inline-block; width:12px; height:12px; background:${i.color}; border-radius:50%; border:1px solid #555; vertical-align:middle; margin-bottom:2px"></span></small>
+                    </div>
+                    <b style="font-size:1.1rem">$${i.price}</b>
+                </div>
+            `).join('');
+            document.getElementById('cartTotalDisplay').innerText = '$' + (cart.length * 49.99).toFixed(2);
+        }
+        
+        let toastTimeout;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        const cartModal = document.getElementById('cartModal');
+        document.getElementById('cartBtn').onclick = () => cartModal.classList.add('active');
+        document.getElementById('closeCartBtn').onclick = () => cartModal.classList.remove('active');
+
+        // --- Community Gallery Data & Render ---
+        const galleryItems = [
+            { id: 1, title: 'Ronaldo #7', display: 'RONALDO 7', price: 59.99, color: '#0044cc', textColor: '#ffffff' },
+            { id: 2, title: 'Messi #10', display: 'MESSI 10', price: 59.99, color: '#ffbb00', textColor: '#000000' },
+            { id: 3, title: 'Stealth Ops', display: 'STEALTH', price: 54.99, color: '#111111', textColor: '#444444' },
+            { id: 4, title: 'Neon Night', display: 'NEON RUN', price: 49.99, color: '#6600cc', textColor: '#00ffcc' },
+            { id: 5, title: 'Vintage Club', display: 'VINTAGE', price: 69.99, color: '#882222', textColor: '#ffd700' },
+            { id: 6, title: 'Arctic Frost', display: 'FROST', price: 49.99, color: '#e0f7fa', textColor: '#005588' }
+        ];
+
+        function renderGallery() {
+            const container = document.getElementById('galleryContainer');
+            // Using modern template literals for fast rendering
+            const html = galleryItems.map(item => `
+                <div class="gallery-card-item">
+                    <div class="gallery-design-box" style="background-color: ${item.color};">
+                        <span style="color: ${item.textColor};">${item.display}</span>
+                    </div>
+                    <div class="gallery-details">
+                        <div class="gallery-title">${item.title}</div>
+                        <div class="gallery-price">$${item.price}</div>
+                        <div class="gallery-actions">
+                            <button class="g-btn g-btn-3d" onclick="loadDesignIn3D('${item.color}', '${item.textColor}', '${item.display}')" aria-label="View 3D"><i class="fas fa-cube"></i> View 3D</button>
+                            <button class="g-btn g-btn-cart" onclick="addGalleryItemToCart(${item.id})" aria-label="Add to Cart"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            container.innerHTML = html;
+        }
+        
+        renderGallery();
+
+        // Load Gallery Design into Customizer
+        window.loadDesignIn3D = function(colorCode, textColor, textContent) {
+            navigateTo('customizer');
+            
+            const applyDesign = () => {
+                // Update Color
+                state.color = colorCode;
+                updateModelColor(colorCode);
+                document.querySelectorAll('.color-option').forEach(el => {
+                    if(el.dataset.color === colorCode) el.classList.add('selected'); 
+                    else el.classList.remove('selected');
+                });
+                document.getElementById('customColorPicker').value = colorCode;
+                
+                // Update Text
+                state.textColor = textColor;
+                document.getElementById('textColorPicker').value = textColor;
+                document.getElementById('frontTextInput').value = textContent;
+                document.getElementById('backTextInput').value = '';
+                
+                updateText(textContent, threeState.frontTextPlane);
+                updateText('', threeState.backTextPlane);
+            };
+
+            if(threeState.initialized && threeState.model) {
+                applyDesign();
+            } else {
+                // Wait for model to load if accessing directly
+                const checkInterval = setInterval(() => {
+                    if(threeState.model) {
+                        clearInterval(checkInterval);
+                        applyDesign();
+                    }
+                }, 200);
+            }
+            showToast('Design Loaded!');
+        };
+
+        window.addGalleryItemToCart = function(id) {
+            const item = galleryItems.find(i => i.id === id);
+            if(item) {
+                cart.push({ color: item.color, size: 'M', price: item.price, id: Date.now() });
+                updateCart();
+                showToast(`${item.title} Added!`);
+            }
+        };
+    </script>
+</body>
+</html> 
